@@ -260,7 +260,7 @@ final class SharesControllerTest extends TestCase {
 		$folder = $this->createMock(FolderService::class);
 		// The percent-encoded header must reach the service decoded.
 		$folder->expects(self::once())->method('handleUpload')
-			->with($share, 'bob@example.com', self::anything(), 'Jahres bericht.pdf', '')
+			->with($share, 'bob@example.com', self::anything(), 'Jahres bericht.pdf', '', '')
 			->willReturn($file);
 		// The stored upload is surfaced in the activity stream (uploader by email).
 		$service->expects(self::once())->method('publishUploadActivity')
@@ -273,6 +273,30 @@ final class SharesControllerTest extends TestCase {
 		$response = $controller->upload('tokA');
 		self::assertInstanceOf(JSONResponse::class, $response);
 		self::assertSame(Http::STATUS_CREATED, $response->getStatus());
+	}
+
+	public function testUploadPassesClaimedMtimeToService(): void {
+		$share = $this->share('tokA');
+		$service = $this->createStub(ShareService::class);
+		$service->method('getByToken')->willReturn($share);
+
+		$folder = $this->createMock(FolderService::class);
+		// The raw header value is passed through; FolderService validates it.
+		$folder->expects(self::once())->method('handleUpload')
+			->with($share, 'bob@example.com', self::anything(), 'report.pdf', '', '1718006400')
+			->willReturn($this->fileMock('report.pdf'));
+
+		$request = $this->createStub(IRequest::class);
+		$request->method('getHeader')->willReturnCallback(static fn(string $name): string => match ($name) {
+			'X-Atrium-Filename' => 'report.pdf',
+			'X-Atrium-Mtime' => '1718006400',
+			default => '',
+		});
+		$controller = $this->controller(
+			$this->contextFor('bob@example.com', 'tokA'), $service, $this->createStub(FileResolver::class),
+			$folder, $request,
+		);
+		self::assertSame(Http::STATUS_CREATED, $controller->upload('tokA')->getStatus());
 	}
 
 	public function testUploadMapsForbiddenModeTo403(): void {

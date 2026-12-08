@@ -11,12 +11,16 @@ use OCA\AtriumSecureShare\Service\FileResolver;
 use OCA\AtriumSecureShare\Service\FolderService;
 use OCA\AtriumSecureShare\Tests\MocksNodes;
 use OCA\AtriumSecureShare\Tests\ShareFactory;
+use OCP\Files\Cache\ICache;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
+use OCP\Files\Storage\IStorage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 // fileNode() and folderNode() build mocks because some tests set expectations
 // on them; the others only use them to stub a node tree.
@@ -36,7 +40,7 @@ final class FolderServiceTest extends TestCase {
 			$this->upload(2, 'carol@example.com', 'report.pdf'),
 		]);
 
-		$service = new FolderService($this->resolverReturning($folder), $uploads);
+		$service = new FolderService($this->resolverReturning($folder), $uploads, new NullLogger());
 		$result = $service->browse($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com'));
 
 		self::assertFalse($result['is_file']);
@@ -59,7 +63,7 @@ final class FolderServiceTest extends TestCase {
 			$this->upload(2, 'carol@example.com', 'others.pdf'),
 		]);
 
-		$service = new FolderService($this->resolverReturning($folder), $uploads);
+		$service = new FolderService($this->resolverReturning($folder), $uploads, new NullLogger());
 		$result = $service->browse($this->share(AtriumShare::MODE_WRITE_OWN, 'bob@example.com'));
 
 		$entries = $result['entries'];
@@ -75,7 +79,7 @@ final class FolderServiceTest extends TestCase {
 		$resolver = $this->createMock(FileResolver::class);
 		$resolver->expects(self::never())->method('resolve');
 
-		$service = new FolderService($resolver, $uploads);
+		$service = new FolderService($resolver, $uploads, new NullLogger());
 		self::assertSame(
 			['is_file' => false, 'entries' => []],
 			$service->browse($this->share(AtriumShare::MODE_DROPZONE, 'bob@example.com')),
@@ -93,7 +97,7 @@ final class FolderServiceTest extends TestCase {
 		$uploads = $this->createStub(AtriumUploadMapper::class);
 		$uploads->method('findByFileIds')->willReturn([]);
 
-		$service = new FolderService($this->resolverReturning($root), $uploads);
+		$service = new FolderService($this->resolverReturning($root), $uploads, new NullLogger());
 		$result = $service->browse($this->share(AtriumShare::MODE_READ_ONLY, 'bob@example.com'), 'docs/sub');
 
 		self::assertFalse($result['is_file']);
@@ -111,7 +115,7 @@ final class FolderServiceTest extends TestCase {
 		$uploads = $this->createMock(AtriumUploadMapper::class);
 		$uploads->expects(self::once())->method('findByFileIds')->with([7])->willReturn([]);
 
-		$service = new FolderService($this->resolverReturning($root), $uploads);
+		$service = new FolderService($this->resolverReturning($root), $uploads, new NullLogger());
 		$result = $service->browse($this->share(AtriumShare::MODE_READ_ONLY, 'bob@example.com'), 'docs/deep.pdf');
 
 		self::assertTrue($result['is_file']);
@@ -124,7 +128,7 @@ final class FolderServiceTest extends TestCase {
 		// A `..` segment must be refused before ever touching the filesystem.
 		$root->expects(self::never())->method('get');
 
-		$service = new FolderService($this->resolverReturning($root), $this->createStub(AtriumUploadMapper::class));
+		$service = new FolderService($this->resolverReturning($root), $this->createStub(AtriumUploadMapper::class), new NullLogger());
 		self::assertNull($service->browse($this->share(AtriumShare::MODE_READ_ONLY, 'bob@example.com'), '../secrets'));
 	}
 
@@ -137,7 +141,7 @@ final class FolderServiceTest extends TestCase {
 		$root->expects(self::once())->method('get')->with('x')->willReturn($stray);
 		$root->method('getRelativePath')->willReturn(null);
 
-		$service = new FolderService($this->resolverReturning($root), $this->createStub(AtriumUploadMapper::class));
+		$service = new FolderService($this->resolverReturning($root), $this->createStub(AtriumUploadMapper::class), new NullLogger());
 		self::assertNull($service->browse($this->share(AtriumShare::MODE_READ_ONLY, 'bob@example.com'), 'x'));
 	}
 
@@ -145,7 +149,7 @@ final class FolderServiceTest extends TestCase {
 		$root = $this->folderNode(10, []);
 		$root->method('get')->willThrowException(new NotFoundException('gone'));
 
-		$service = new FolderService($this->resolverReturning($root), $this->createStub(AtriumUploadMapper::class));
+		$service = new FolderService($this->resolverReturning($root), $this->createStub(AtriumUploadMapper::class), new NullLogger());
 		self::assertNull($service->browse($this->share(AtriumShare::MODE_READ_ONLY, 'bob@example.com'), 'missing'));
 	}
 
@@ -161,7 +165,7 @@ final class FolderServiceTest extends TestCase {
 			$this->upload(2, 'carol@example.com', 'others.pdf'),
 		]);
 
-		$service = new FolderService($this->resolverReturning($folder), $uploads);
+		$service = new FolderService($this->resolverReturning($folder), $uploads, new NullLogger());
 		self::assertNull($service->resolveChild($this->share(AtriumShare::MODE_WRITE_OWN, 'bob@example.com'), 2));
 	}
 
@@ -173,7 +177,7 @@ final class FolderServiceTest extends TestCase {
 		// A node outside the share root has no relative path to it.
 		$folder->method('getRelativePath')->willReturn(null);
 
-		$service = new FolderService($this->resolverReturning($folder), $this->createStub(AtriumUploadMapper::class));
+		$service = new FolderService($this->resolverReturning($folder), $this->createStub(AtriumUploadMapper::class), new NullLogger());
 		self::assertNull($service->resolveChild($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com'), 9));
 	}
 
@@ -185,12 +189,12 @@ final class FolderServiceTest extends TestCase {
 		$folder->expects(self::once())->method('getById')->with(3)->willReturn([$nested]);
 		$folder->method('getRelativePath')->willReturn('docs/nested.pdf');
 
-		$service = new FolderService($this->resolverReturning($folder), $this->createStub(AtriumUploadMapper::class));
+		$service = new FolderService($this->resolverReturning($folder), $this->createStub(AtriumUploadMapper::class), new NullLogger());
 		self::assertSame($nested, $service->resolveChild($this->share(AtriumShare::MODE_READ_ONLY, 'bob@example.com'), 3));
 	}
 
 	public function testUploadRejectedWhenModeIsReadOnly(): void {
-		$service = new FolderService($this->createStub(FileResolver::class), $this->createStub(AtriumUploadMapper::class));
+		$service = new FolderService($this->createStub(FileResolver::class), $this->createStub(AtriumUploadMapper::class), new NullLogger());
 		$this->expectException(NotPermittedException::class);
 		$service->handleUpload($this->share(AtriumShare::MODE_READ_ONLY, 'bob@example.com'), 'bob@example.com', $this->emptyStream(), 'x.pdf');
 	}
@@ -206,7 +210,7 @@ final class FolderServiceTest extends TestCase {
 
 		$uploads = $this->newUploadMapper();
 
-		$service = new FolderService($this->resolverReturning($folder), $uploads);
+		$service = new FolderService($this->resolverReturning($folder), $uploads, new NullLogger());
 		$result = $service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf');
 		self::assertSame($created, $result);
 	}
@@ -234,7 +238,7 @@ final class FolderServiceTest extends TestCase {
 
 		$uploads = $this->newUploadMapper();
 
-		$service = new FolderService($this->resolverReturning($folder), $uploads);
+		$service = new FolderService($this->resolverReturning($folder), $uploads, new NullLogger());
 		$result = $service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $stream, 'report.pdf');
 
 		self::assertSame(strlen($content), $result->getSize());
@@ -255,7 +259,7 @@ final class FolderServiceTest extends TestCase {
 		$uploads->expects(self::once())->method('update')->with($record);
 		$uploads->expects(self::never())->method('insert');
 
-		$service = new FolderService($this->resolverReturning($folder), $uploads);
+		$service = new FolderService($this->resolverReturning($folder), $uploads, new NullLogger());
 		$result = $service->handleUpload($this->share(AtriumShare::MODE_WRITE_OWN, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf');
 		self::assertSame($existingNode, $result);
 		self::assertSame(5, $record->getFileId());
@@ -277,7 +281,7 @@ final class FolderServiceTest extends TestCase {
 		$uploads->expects(self::once())->method('update')->with($stale);
 		$uploads->expects(self::never())->method('insert');
 
-		$service = new FolderService($this->resolverReturning($folder), $uploads);
+		$service = new FolderService($this->resolverReturning($folder), $uploads, new NullLogger());
 		$result = $service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf');
 		self::assertSame($created, $result);
 		self::assertSame(6, $stale->getFileId());
@@ -299,7 +303,7 @@ final class FolderServiceTest extends TestCase {
 		$uploads->expects(self::once())->method('update')->with($oldest);
 		$uploads->expects(self::never())->method('insert');
 
-		$service = new FolderService($this->resolverReturning($folder), $uploads);
+		$service = new FolderService($this->resolverReturning($folder), $uploads, new NullLogger());
 		$service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf');
 		self::assertSame(7, $oldest->getFileId());
 		self::assertSame(6, $newer->getFileId());
@@ -317,7 +321,7 @@ final class FolderServiceTest extends TestCase {
 
 		$uploads = $this->newUploadMapper([$this->upload(5, 'bob@example.com', 'report.pdf')]);
 
-		$service = new FolderService($this->resolverReturning($root), $uploads);
+		$service = new FolderService($this->resolverReturning($root), $uploads, new NullLogger());
 		$result = $service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf', 'inbox');
 		self::assertSame($created, $result);
 	}
@@ -336,7 +340,7 @@ final class FolderServiceTest extends TestCase {
 
 		$uploads = $this->newUploadMapper([$this->upload(5, 'bob@example.com', 'report.pdf')]);
 
-		$service = new FolderService($this->resolverReturning($root), $uploads);
+		$service = new FolderService($this->resolverReturning($root), $uploads, new NullLogger());
 		$result = $service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf');
 		self::assertSame($created, $result);
 	}
@@ -350,16 +354,106 @@ final class FolderServiceTest extends TestCase {
 
 		$uploads = $this->newUploadMapper();
 
-		$service = new FolderService($this->resolverReturning($root), $uploads);
+		$service = new FolderService($this->resolverReturning($root), $uploads, new NullLogger());
 		$result = $service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'note.txt', 'inbox');
 		self::assertSame($created, $result);
+	}
+
+	public function testUploadAppliesClaimedMtimeToNewFile(): void {
+		$folder = $this->folderNode(10, []);
+		$folder->method('nodeExists')->willReturn(false);
+		$created = $this->fileNode(5, 'report.pdf', $folder);
+		$created->expects(self::once())->method('touch')->with(1718006400);
+		$folder->method('newFile')->willReturn($created);
+
+		$service = new FolderService($this->resolverReturning($folder), $this->newUploadMapper(), new NullLogger());
+		$service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf', '', '1718006400');
+	}
+
+	public function testUploadAppliesClaimedMtimeOnOverwrite(): void {
+		$folder = $this->folderNode(10, []);
+		$existing = $this->fileNode(5, 'report.pdf', $folder);
+		$existing->expects(self::once())->method('touch')->with(1718006400);
+		$folder->method('getById')->willReturn([$existing]);
+
+		$uploads = $this->createStub(AtriumUploadMapper::class);
+		$uploads->method('findOwnUploads')->willReturn([$this->upload(5, 'bob@example.com', 'report.pdf')]);
+
+		$service = new FolderService($this->resolverReturning($folder), $uploads, new NullLogger());
+		$result = $service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf', '', '1718006400');
+		self::assertSame($existing, $result);
+	}
+
+	/** @return array<string,array{string}> */
+	public static function invalidMtimes(): array {
+		return [
+			'missing' => [''],
+			'zero' => ['0'],
+			'one day after epoch' => ['86400'],
+			'negative' => ['-1'],
+			'explicit sign' => ['+1718006400'],
+			'hex' => ['0x10'],
+			'exponent' => ['1.7e9'],
+			'fraction' => ['1718006400.5'],
+			'text' => ['abc'],
+			'surrounding space' => [' 1718006400'],
+			'trailing newline' => ["1718006400\n"],
+			'overflow' => ['99999999999999999999'],
+			'future' => [(string)(time() + 86400)],
+		];
+	}
+
+	#[DataProvider('invalidMtimes')]
+	public function testUploadIgnoresInvalidMtime(string $mtime): void {
+		$folder = $this->folderNode(10, []);
+		$folder->method('nodeExists')->willReturn(false);
+		$created = $this->fileNode(5, 'report.pdf', $folder);
+		$created->expects(self::never())->method('touch');
+		$folder->method('newFile')->willReturn($created);
+
+		$service = new FolderService($this->resolverReturning($folder), $this->newUploadMapper(), new NullLogger());
+		$result = $service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf', '', $mtime);
+		self::assertSame($created, $result);
+	}
+
+	public function testUploadSetsUploadTimeEvenWhenTouchIsNotPermitted(): void {
+		// The upload modes need only create permission, so touch() may fail. The
+		// stored upload must still succeed, and upload_time must still be set.
+		$cache = $this->createMock(ICache::class);
+		$cache->expects(self::once())->method('update')->with(5, self::callback(
+			static fn(array $data): bool => array_keys($data) === ['upload_time'] && abs($data['upload_time'] - time()) <= 5,
+		));
+		$storage = $this->createStub(IStorage::class);
+		$storage->method('getCache')->willReturn($cache);
+
+		$folder = $this->folderNode(10, []);
+		$folder->method('nodeExists')->willReturn(false);
+		$created = $this->fileNode(5, 'report.pdf', $folder);
+		$created->method('getStorage')->willReturn($storage);
+		$created->expects(self::once())->method('touch')->willThrowException(new NotPermittedException('no update permission'));
+		$folder->method('newFile')->willReturn($created);
+
+		$service = new FolderService($this->resolverReturning($folder), $this->newUploadMapper(), new NullLogger());
+		$result = $service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf', '', '1718006400');
+		self::assertSame($created, $result);
+	}
+
+	public function testUploadSucceedsWhenUploadTimeCannotBeRecorded(): void {
+		$folder = $this->folderNode(10, []);
+		$folder->method('nodeExists')->willReturn(false);
+		$created = $this->fileNode(5, 'report.pdf', $folder);
+		$created->method('getStorage')->willThrowException(new NotFoundException('storage gone'));
+		$folder->method('newFile')->willReturn($created);
+
+		$service = new FolderService($this->resolverReturning($folder), $this->newUploadMapper(), new NullLogger());
+		self::assertSame($created, $service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf'));
 	}
 
 	public function testUploadRejectsTraversalPath(): void {
 		$root = $this->folderNode(10, []);
 		$root->expects(self::never())->method('get');
 
-		$service = new FolderService($this->resolverReturning($root), $this->createStub(AtriumUploadMapper::class));
+		$service = new FolderService($this->resolverReturning($root), $this->createStub(AtriumUploadMapper::class), new NullLogger());
 		$this->expectException(NotFoundException::class);
 		$service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'note.txt', '../escape');
 	}

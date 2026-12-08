@@ -125,7 +125,16 @@ last counted download, i.e. the exhaustion instant of a capped share).
     (descendant + mode-checked; containment via the root's relative-path test).
   - `POST /api/v1/shares/{shareId}/upload` (action `upload`) → stores the request
     body into the `?path=` sub-folder (traversal-safe, empty = root); the name
-    comes from `X-Atrium-Filename` (percent-encoded). Errors: 403
+    comes from `X-Atrium-Filename` (percent-encoded). The optional
+    `X-Atrium-Mtime` carries the uploader's modification date in Unix seconds and
+    is applied with `touch()` after the write, in the create and the overwrite
+    case. Only a plain decimal integer above 86400 and not in the future is
+    used; anything else is ignored and the file keeps the write time. Every
+    upload also sets `upload_time` in the file cache to now, as Nextcloud's own
+    WebDAV upload does, so a file with an old date stays in the owner's Recent
+    view. Both steps are best effort: `touch()` needs update permission while
+    the upload modes only require create, so a failure is logged and the upload
+    still succeeds. `atrium_uploads.uploaded_at` stays the server time. Errors: 403
     `share_mismatch`/`upload_forbidden`, 404 `share_not_found`/`folder_not_found`,
     400 `missing_filename`/`invalid_filename`.
 

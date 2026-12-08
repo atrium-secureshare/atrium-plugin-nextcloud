@@ -12,6 +12,7 @@ use OCP\Files\Folder;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
+use Psr\Log\LoggerInterface;
 
 /**
  * FolderService is the folder-share domain logic: it browses a folder's contents
@@ -33,6 +34,7 @@ class FolderService {
 	public function __construct(
 		private readonly FileResolver $fileResolver,
 		private readonly AtriumUploadMapper $uploadMapper,
+		private readonly LoggerInterface $logger,
 	) {
 	}
 
@@ -98,12 +100,16 @@ class FolderService {
 	 * a collision-free name. An existing file (whoever owns it) is never overwritten,
 	 * so one recipient can never clobber another's upload.
 	 *
+	 * $mtime is the uploader's claimed modification date (Unix seconds, from
+	 * X-Atrium-Mtime). A valid value becomes the file's modification date; a
+	 * missing or invalid one leaves the write time. See stampUpload.
+	 *
 	 * @param resource $stream the upload body
 	 * @throws NotPermittedException when the share's mode forbids writing or the target is unwritable
 	 * @throws NotFoundException when the shared folder or the sub-path is not resolvable
 	 * @throws \InvalidArgumentException when the file name is empty or unsafe
 	 */
-	public function handleUpload(AtriumShare $share, string $uploaderEmail, $stream, string $filename, string $path = ''): File {
+	public function handleUpload(AtriumShare $share, string $uploaderEmail, $stream, string $filename, string $path = '', string $mtime = ''): File {
 		if (!$share->canWrite()) {
 			throw new NotPermittedException('share mode does not allow uploads');
 		}
@@ -133,6 +139,7 @@ class FolderService {
 			}
 			if ($node instanceof File && $node->getParent()->getId() === $folder->getId()) {
 				$node->putContent($stream);
+				$this->stampUpload($node, $mtime);
 				$record->setUploadedAt(new \DateTime());
 				$this->uploadMapper->update($record);
 				return $node;
@@ -140,6 +147,7 @@ class FolderService {
 		}
 
 		$node = $folder->newFile($this->resolveCollision($folder, $name), $stream);
+		$this->stampUpload($node, $mtime);
 
 		if ($stale !== null) {
 			$stale->setFileId($node->getId());
@@ -156,6 +164,48 @@ class FolderService {
 		$upload->setUploadedAt(new \DateTime());
 		$this->uploadMapper->insert($upload);
 		return $node;
+	}
+
+	/**
+	 * stampUpload applies the uploader's modification date and records the upload
+	 * time, as Nextcloud's own WebDAV upload does with X-OC-Mtime. upload_time is
+	 * always set: Nextcloud's Recent view matches mtime or upload_time, so a file
+	 * carrying an old date would otherwise drop out of the owner's Recent list.
+	 * Both steps are best effort. touch() needs update permission while the upload
+	 * modes only require create permission, so a failure is logged and never turns
+	 * a stored upload into a failed request.
+	 */
+	private function stampUpload(File $node, string $mtime): void {
+		$now = time();
+		$claimed = $this->parseMtime($mtime, $now);
+		if ($claimed !== null) {
+			try {
+				$node->touch($claimed);
+			} catch (\Throwable $e) {
+				$this->logger->warning('Failed to apply the uploaded file\'s modification date', ['exception' => $e]);
+			}
+		}
+		try {
+			$node->getStorage()->getCache()->update($node->getId(), ['upload_time' => $now]);
+		} catch (\Throwable $e) {
+			$this->logger->warning('Failed to record the upload time', ['exception' => $e]);
+		}
+	}
+
+	/**
+	 * parseMtime returns the claimed modification date, or null when it is not a
+	 * plain decimal integer (no sign, hex, fraction or exponent), not after one day
+	 * past the epoch (Nextcloud's own lower bound; Android pickers report 0 or
+	 * negative values) or later than $now (a future date would pin an external
+	 * recipient's file to the top of "Modified" sorting).
+	 */
+	private function parseMtime(string $mtime, int $now): ?int {
+		if (!ctype_digit($mtime)) {
+			return null;
+		}
+		// An overlong value saturates at PHP_INT_MAX and fails the upper bound.
+		$value = (int)$mtime;
+		return $value > 86400 && $value <= $now ? $value : null;
 	}
 
 	/**
