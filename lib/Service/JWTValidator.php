@@ -23,6 +23,8 @@ use UnexpectedValueException;
  * structurally impossible (firebase/php-jwt rejects any token whose header
  * algorithm does not match the pinned one). This layer checks the signature and
  * structural claims only; per-share authorization is the middleware's job.
+ * The token lifetime is the core's decision: it signs exp, and this layer
+ * enforces that exp with LEEWAY for clock skew but imposes no cap of its own.
  */
 class JWTValidator {
 	private const ALGORITHM = 'ES256';
@@ -32,13 +34,6 @@ class JWTValidator {
 
 	/** Clock-skew tolerance in seconds for exp/iat/nbf checks. */
 	private const LEEWAY = 5;
-
-	/**
-	 * Maximum accepted remaining validity in seconds. The core mints 30s tokens;
-	 * anything valid much longer was not minted by a well-behaved core and would
-	 * extend the replay window (critical if the key ever leaks).
-	 */
-	private const MAX_TOKEN_TTL = 60;
 
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -78,16 +73,12 @@ class JWTValidator {
 			throw new InvalidTokenException('invalid_audience', 'unexpected audience');
 		}
 		// firebase/php-jwt validates exp/iat only when present; a token without
-		// exp would be valid forever. Require both, and cap the remaining
-		// lifetime so an over-long token is rejected even with a valid signature.
+		// exp would be valid forever. Require both.
 		if (!isset($claims['exp']) || !is_int($claims['exp'])) {
 			throw new InvalidTokenException('missing_exp', 'token must contain an integer exp claim');
 		}
 		if (!isset($claims['iat']) || !is_int($claims['iat'])) {
 			throw new InvalidTokenException('missing_iat', 'token must contain an integer iat claim');
-		}
-		if ($claims['exp'] - time() > self::MAX_TOKEN_TTL + self::LEEWAY) {
-			throw new InvalidTokenException('ttl_exceeded', 'token validity period exceeds the maximum');
 		}
 		return $claims;
 	}
