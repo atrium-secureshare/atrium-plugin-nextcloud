@@ -36,6 +36,15 @@ final class JWTValidatorTest extends TestCase {
 		$this->assertSame('s1', $claims['share_id']);
 	}
 
+	public function testLongLivedTokenIsAccepted(): void {
+		// The core decides the lifetime; an upload token valid for the 30 min
+		// default transfer limit must pass.
+		$exp = time() + 1800;
+		$claims = $this->validator()->validate($this->tokens->valid(['action' => 'upload', 'exp' => $exp]));
+		$this->assertSame('upload', $claims['action']);
+		$this->assertSame($exp, $claims['exp']);
+	}
+
 	public function testMissingPublicKeyIsTrustNotConfigured(): void {
 		$this->expectException(TrustNotConfiguredException::class);
 		$this->validatorWithKey('')->validate($this->tokens->valid());
@@ -64,7 +73,6 @@ final class JWTValidatorTest extends TestCase {
 			'garbage' => ['garbage', 'invalid_token'],
 			'missing exp claim' => ['missing_exp', 'missing_exp'],
 			'missing iat claim' => ['missing_iat', 'missing_iat'],
-			'ttl exceeded' => ['ttl_exceeded', 'ttl_exceeded'],
 		];
 	}
 
@@ -81,7 +89,6 @@ final class JWTValidatorTest extends TestCase {
 			'garbage' => 'not.a.jwt',
 			'missing_exp' => $this->tokens->withoutClaim('exp'),
 			'missing_iat' => $this->tokens->withoutClaim('iat'),
-			'ttl_exceeded' => $this->tokens->valid(['exp' => time() + 3600]),
 			default => throw new \InvalidArgumentException($case),
 		};
 	}

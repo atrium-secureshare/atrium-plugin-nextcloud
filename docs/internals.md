@@ -16,7 +16,7 @@ Nextcloud user).
 ## Core ↔ plugin trust boundary
 
 The plugin enforces the trust boundary the core signs into every request. The
-core is a confidential client that mints a short-lived **ES256** JWT per call;
+core is a confidential client that mints an **ES256** JWT per call;
 this app verifies it before any core-facing endpoint runs.
 
 - **Guarded surface:** every controller implementing
@@ -26,8 +26,9 @@ this app verifies it before any core-facing endpoint runs.
 - **`Service\JWTValidator`** decodes **only** with an ES256 `Key`, so `HS256`/
   `none` downgrades are structurally rejected. It pins `iss=atrium-core`,
   `aud=atrium-plugin-nextcloud`, applies a 5s leeway for `exp`/`iat`, requires
-  integer `exp`/`iat` claims (a token without `exp` would never expire) and caps
-  the remaining validity at 60s. The core public key comes from app config
+  integer `exp`/`iat` claims (a token without `exp` would never expire) and
+  imposes no lifetime cap of its own: the core decides how long a token is valid
+  and signs that into `exp`. The core public key comes from app config
   `atrium_secureshare core_public_key`.
 - **Middleware** re-validates share-scoped tokens server-side: unknown/expired
   share → `404 share_not_found` (no oracle; a revoked share no longer exists,
@@ -68,7 +69,6 @@ and the core reports itself degraded until the key is set.
 | Foreign ES256 key / tampered payload  | 403 invalid_signature |
 | Missing core public key               | 403 trust_not_configured |
 | Missing `exp` / missing `iat`         | 403 missing_exp / missing_iat |
-| Remaining TTL > 60s (over-long token) | 403 ttl_exceeded    |
 | Unknown/expired share (revoked = deleted = unknown) | 404 share_not_found |
 | Recipient email mismatch (NFKC-normalized compare) | 403 email_mismatch |
 | Action ≠ endpoint / unmapped method   | 403 action_not_allowed |
