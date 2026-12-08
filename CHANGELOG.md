@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.1.2](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/compare/atrium-secureshare-v1.1.1...atrium-secureshare-v1.1.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* accept the token lifetime signed by the core ([#115](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/115)) ([3151f86](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/3151f86a0f6065e619e232e6a96c475e2871f6ee))
+* apply the uploader's modification date to stored files ([#113](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/113)) ([d5bab93](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/d5bab93276a9ba39bc1b0a85526f26f7e2a501c6)), closes [#111](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/111)
+* Bump @babel/core from 8.0.10 to 8.1.0 ([#87](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/87)) ([1cce4b6](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/1cce4b69a9cfc48e3b0463cd7ea176f968111ed7))
+* Bump @babel/core from 8.1.0 to 8.1.2 ([#93](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/93)) ([5adea56](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/5adea567a3952b39b5245fdedaca073699b8700a))
+* Bump @babel/core from 8.1.2 to 8.1.3 ([#104](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/104)) ([968748f](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/968748f0fe19b685216808bc55a3d4ae83fc8f5b))
+* Bump @babel/core from 8.1.3 to 8.1.5 ([#107](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/107)) ([4d39bf1](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/4d39bf14856aeaad3219a06308e6b2cf09acecc7))
+* Bump @nextcloud/vue from 9.14.1 to 9.15.0 ([#108](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/108)) ([b2aadb2](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/b2aadb2d748e66fc2ebc7d2f82f6670a84ff13a5))
+* Bump doctrine/dbal from 4.5.0 to 4.5.1 ([#94](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/94)) ([e91b88f](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/e91b88ffc3a2e1382642b504665b33dfb07f5054))
+* Bump doctrine/dbal from 4.5.1 to 4.6.0 ([#100](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/100)) ([275a186](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/275a18644624c57700f3461ca6aa1007c7c404d5))
+* Bump firebase/php-jwt from 7.2.1 to 7.2.2 ([#97](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/97)) ([97fc210](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/97fc2108e41b1d3daa66a760d05cd7477cb0aea3))
+* Bump nextcloud/ocp from 35.0.2 to 35.0.3 ([#95](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/95)) ([241cea3](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/241cea3082d03fa68b561e7b028fe344ae1dca36))
+* Bump phpunit/phpunit from 13.4.5 to 13.4.6 ([#86](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/86)) ([100c5d1](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/100c5d1723f759c3f8e6b79a5c20c347f9070e0b))
+* Bump phpunit/phpunit from 13.4.6 to 13.4.7 ([#92](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/92)) ([f9fd3b4](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/f9fd3b4c4812aa44f728e98e42654f54d79c68c3))
+* Bump phpunit/phpunit from 13.4.7 to 13.4.8 ([#102](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/102)) ([8154e63](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/8154e63b5b523b70fcd8aab68abfcf0f5b4aa0fe))
+* Bump phpunit/phpunit from 13.4.8 to 13.5.1 ([#105](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/105)) ([fa8c3a3](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/fa8c3a30a3ffc3dae5b11b9ad548d44a384f30bf))
+* Bump sass from 1.107.0 to 1.108.0 ([#90](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/90)) ([7f295e5](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/7f295e51544153fab382ed884a22e3eea09df667))
+* Bump sass from 1.108.0 to 1.108.2 ([#96](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/96)) ([da3c40b](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/da3c40b7469809b2d559aa3308701eb3060e7d40))
+* Bump sass-loader from 17.1.0 to 17.1.1 ([#98](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/98)) ([dc655c7](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/dc655c78815fa3bcf027d49a00abbbe556496104))
+* Bump vue from 3.5.44 to 3.5.45 ([#89](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/89)) ([510a765](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/510a765970d28fa518c7fc781fcd0afad2c2552a))
+* Bump vue from 3.5.45 to 3.5.46 ([#101](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/101)) ([f3a4c7c](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/f3a4c7c5212a1cf4b2e324695d88ad620321e193))
+* Bump vue from 3.5.46 to 3.5.47 ([#106](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/106)) ([d3ddfab](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/d3ddfab477d70bf02e96564ce147ae0634e0751a))
+* Bump webpack from 5.112.2 to 5.113.0 ([#103](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/103)) ([5a69113](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/5a691137bde8e3a6006aed87193321aace8e53f4))
+* Bump webpack from 5.112.2 to 5.113.0 ([#99](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/99)) ([fe1ce95](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/fe1ce9536009eca31810d48ef67e97fa5fb5b64d))
+* Bump webpack-cli from 7.3.0 to 7.3.1 ([#88](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/88)) ([027dee9](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/027dee9cf2046632bbc2aabaa8cafe31f4b75b4b))
+* tolerate several upload records per name so re-uploads no longer fail ([#112](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/112)) ([9876c9a](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/9876c9a306074473294e2b26988274a403700546)), closes [#110](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/110)
+
 ## [1.1.1](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/compare/atrium-secureshare-v1.1.0...atrium-secureshare-v1.1.1) (2026-11-04)
 
 
