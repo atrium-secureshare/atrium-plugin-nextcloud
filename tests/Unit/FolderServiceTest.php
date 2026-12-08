@@ -241,34 +241,112 @@ final class FolderServiceTest extends TestCase {
 	}
 
 	public function testUploadOverwritesRecipientOwnFileInsteadOfDuplicating(): void {
-		$existingNode = $this->fileNode(5, 'report.pdf');
+		$folder = $this->folderNode(10, []);
+		$existingNode = $this->fileNode(5, 'report.pdf', $folder);
 		// An overwrite must go through putContent (cache-consistent), never a raw
 		// stream write that would leave the cached size stale.
 		$existingNode->expects(self::once())->method('putContent')->with(self::isStream());
-		$folder = $this->folderNode(10, []);
 		$folder->expects(self::once())->method('getById')->with(5)->willReturn([$existingNode]);
 		$folder->expects(self::never())->method('newFile');
 
 		$record = $this->upload(5, 'bob@example.com', 'report.pdf');
 		$uploads = $this->createMock(AtriumUploadMapper::class);
-		$uploads->expects(self::once())->method('findOwnUpload')->with(7, 'bob@example.com', 'report.pdf')->willReturn($record);
+		$uploads->expects(self::once())->method('findOwnUploads')->with(7, 'bob@example.com', 'report.pdf')->willReturn([$record]);
 		$uploads->expects(self::once())->method('update')->with($record);
 		$uploads->expects(self::never())->method('insert');
 
 		$service = new FolderService($this->resolverReturning($folder), $uploads);
 		$result = $service->handleUpload($this->share(AtriumShare::MODE_WRITE_OWN, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf');
 		self::assertSame($existingNode, $result);
+		self::assertSame(5, $record->getFileId());
+	}
+
+	public function testUploadReusesRecordWhoseNodeIsTrashed(): void {
+		// The tracked node was deleted into the trash, so it no longer resolves in
+		// the share. The upload must create the file and repoint the stale record,
+		// leaving exactly one record instead of a second one.
+		$folder = $this->folderNode(10, []);
+		$folder->method('getById')->willReturn([]);
+		$folder->method('nodeExists')->willReturn(false);
+		$created = $this->fileNode(6, 'report.pdf', $folder);
+		$folder->expects(self::once())->method('newFile')->with('report.pdf', self::isStream())->willReturn($created);
+
+		$stale = $this->upload(5, 'bob@example.com', 'report.pdf');
+		$uploads = $this->createMock(AtriumUploadMapper::class);
+		$uploads->method('findOwnUploads')->willReturn([$stale]);
+		$uploads->expects(self::once())->method('update')->with($stale);
+		$uploads->expects(self::never())->method('insert');
+
+		$service = new FolderService($this->resolverReturning($folder), $uploads);
+		$result = $service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf');
+		self::assertSame($created, $result);
+		self::assertSame(6, $stale->getFileId());
+	}
+
+	public function testUploadToleratesExistingDuplicateRecords(): void {
+		// Installations hit by the bug already hold two records for one name, both
+		// stale. The upload must succeed, reuse the oldest and add no third record.
+		$folder = $this->folderNode(10, []);
+		$folder->method('getById')->willReturn([]);
+		$folder->method('nodeExists')->willReturn(false);
+		$created = $this->fileNode(7, 'report.pdf', $folder);
+		$folder->expects(self::once())->method('newFile')->willReturn($created);
+
+		$oldest = $this->upload(5, 'bob@example.com', 'report.pdf');
+		$newer = $this->upload(6, 'bob@example.com', 'report.pdf');
+		$uploads = $this->createMock(AtriumUploadMapper::class);
+		$uploads->method('findOwnUploads')->willReturn([$oldest, $newer]);
+		$uploads->expects(self::once())->method('update')->with($oldest);
+		$uploads->expects(self::never())->method('insert');
+
+		$service = new FolderService($this->resolverReturning($folder), $uploads);
+		$service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf');
+		self::assertSame(7, $oldest->getFileId());
+		self::assertSame(6, $newer->getFileId());
+	}
+
+	public function testUploadIntoSubFolderLeavesSameNameInRootAlone(): void {
+		$root = $this->folderNode(10, []);
+		$sub = $this->subFolderOf($root, 20, 'inbox');
+		$inRoot = $this->fileNode(5, 'report.pdf', $root);
+		$inRoot->expects(self::never())->method('putContent');
+		$root->expects(self::once())->method('getById')->with(5)->willReturn([$inRoot]);
+		$sub->method('nodeExists')->willReturn(false);
+		$created = $this->fileNode(6, 'report.pdf', $sub);
+		$sub->expects(self::once())->method('newFile')->with('report.pdf', self::isStream())->willReturn($created);
+
+		$uploads = $this->newUploadMapper([$this->upload(5, 'bob@example.com', 'report.pdf')]);
+
+		$service = new FolderService($this->resolverReturning($root), $uploads);
+		$result = $service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf', 'inbox');
+		self::assertSame($created, $result);
+	}
+
+	public function testUploadIntoRootLeavesSameNameInSubFolderAlone(): void {
+		// getById searches the whole subtree, so it finds the sub-folder's file
+		// from the root too. Only a direct child of the target may be overwritten.
+		$root = $this->folderNode(10, []);
+		$sub = $this->folderNode(20, []);
+		$inSub = $this->fileNode(5, 'report.pdf', $sub);
+		$inSub->expects(self::never())->method('putContent');
+		$root->expects(self::once())->method('getById')->with(5)->willReturn([$inSub]);
+		$root->method('nodeExists')->willReturn(false);
+		$created = $this->fileNode(6, 'report.pdf', $root);
+		$root->expects(self::once())->method('newFile')->with('report.pdf', self::isStream())->willReturn($created);
+
+		$uploads = $this->newUploadMapper([$this->upload(5, 'bob@example.com', 'report.pdf')]);
+
+		$service = new FolderService($this->resolverReturning($root), $uploads);
+		$result = $service->handleUpload($this->share(AtriumShare::MODE_WRITE_ALL, 'bob@example.com', 7), 'bob@example.com', $this->emptyStream(), 'report.pdf');
+		self::assertSame($created, $result);
 	}
 
 	public function testUploadIntoSubFolderResolvesTargetByPath(): void {
-		$sub = $this->folderNode(20, []);
+		$root = $this->folderNode(10, []);
+		$sub = $this->subFolderOf($root, 20, 'inbox');
 		$sub->method('nodeExists')->willReturn(false);
 		$created = $this->fileNode(5, 'note.txt');
 		$sub->expects(self::once())->method('newFile')->with('note.txt', self::isStream())->willReturn($created);
-		$root = $this->folderNode(10, []);
-		$root->expects(self::once())->method('get')->with('inbox')->willReturn($sub);
-		$root->method('getRelativePath')->willReturn('inbox');
-		$sub->method('getPath')->willReturn('/alice/files/share/inbox');
 
 		$uploads = $this->newUploadMapper();
 
@@ -300,9 +378,12 @@ final class FolderServiceTest extends TestCase {
 		return $upload;
 	}
 
-	private function fileNode(int $id, string $name): File {
+	private function fileNode(int $id, string $name, ?Folder $parent = null): File {
 		$file = $this->createMock(File::class);
 		$file->method('getId')->willReturn($id);
+		if ($parent !== null) {
+			$file->method('getParent')->willReturn($parent);
+		}
 		$file->method('getName')->willReturn($name);
 		$file->method('getSize')->willReturn(123);
 		$file->method('getMimeType')->willReturn('application/octet-stream');
@@ -319,10 +400,28 @@ final class FolderServiceTest extends TestCase {
 		return $folder;
 	}
 
-	/** newUploadMapper is a fresh-upload store: no existing own upload, exactly one insert. */
-	private function newUploadMapper(): AtriumUploadMapper {
+	/**
+	 * subFolderOf builds a sub-folder that $root resolves for the upload path
+	 * $path (the get + containment check of resolveWithin).
+	 */
+	private function subFolderOf(Folder $root, int $id, string $path): Folder {
+		$sub = $this->folderNode($id, []);
+		$sub->method('getPath')->willReturn('/alice/files/share/' . $path);
+		$root->expects(self::once())->method('get')->with($path)->willReturn($sub);
+		$root->method('getRelativePath')->willReturn('/' . $path);
+		return $sub;
+	}
+
+	/**
+	 * newUploadMapper is a store whose existing own records ($records) all live
+	 * elsewhere, so the upload inserts exactly one new record.
+	 *
+	 * @param AtriumUpload[] $records
+	 */
+	private function newUploadMapper(array $records = []): AtriumUploadMapper {
 		$uploads = $this->createMock(AtriumUploadMapper::class);
-		$uploads->method('findOwnUpload')->willReturn(null);
+		$uploads->method('findOwnUploads')->willReturn($records);
+		$uploads->expects(self::never())->method('update');
 		$uploads->expects(self::once())->method('insert')->with(self::isInstanceOf(AtriumUpload::class));
 		return $uploads;
 	}
