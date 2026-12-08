@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace OCA\AtriumSecureShare\Db;
 
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -42,13 +40,15 @@ class AtriumUploadMapper extends QBMapper {
 	}
 
 	/**
-	 * findOwnUpload returns the recipient's existing upload of $originalName in the
-	 * share, or null. Matching on the uploader means one recipient can never target
-	 * another's file.
+	 * findOwnUploads returns every upload record of $originalName by the recipient
+	 * in the share, oldest first. Matching on the uploader means one recipient can
+	 * never target another's file. Several records are legitimate: the same name
+	 * may live in different sub-folders, and a record can outlive its node (trash,
+	 * delete, move out of the share), so callers must check each record's node.
 	 *
-	 * @throws MultipleObjectsReturnedException should never occur (name is unique per uploader+share)
+	 * @return AtriumUpload[]
 	 */
-	public function findOwnUpload(int $shareId, string $uploaderEmail, string $originalName): ?AtriumUpload {
+	public function findOwnUploads(int $shareId, string $uploaderEmail, string $originalName): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
@@ -57,12 +57,9 @@ class AtriumUploadMapper extends QBMapper {
 				$qb->func()->lower('uploader_email'),
 				$qb->createNamedParameter(mb_strtolower($uploaderEmail), IQueryBuilder::PARAM_STR),
 			))
-			->andWhere($qb->expr()->eq('original_name', $qb->createNamedParameter($originalName, IQueryBuilder::PARAM_STR)));
-		try {
-			return $this->findEntity($qb);
-		} catch (DoesNotExistException) {
-			return null;
-		}
+			->andWhere($qb->expr()->eq('original_name', $qb->createNamedParameter($originalName, IQueryBuilder::PARAM_STR)))
+			->orderBy('id', 'ASC');
+		return $this->findEntities($qb);
 	}
 
 	/**

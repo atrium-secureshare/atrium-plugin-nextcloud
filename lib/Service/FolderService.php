@@ -93,9 +93,9 @@ class FolderService {
 
 	/**
 	 * handleUpload stores an uploaded stream into the sub-folder selected by $path.
-	 * A re-upload of the recipient's own file (same original name in the same
-	 * folder) overwrites it in place; otherwise a fresh file is created under a
-	 * collision-free name. An existing file (whoever owns it) is never overwritten,
+	 * A re-upload of the recipient's own file (same original name, directly in the
+	 * same folder) overwrites it in place; otherwise a fresh file is created under
+	 * a collision-free name. An existing file (whoever owns it) is never overwritten,
 	 * so one recipient can never clobber another's upload.
 	 *
 	 * @param resource $stream the upload body
@@ -118,21 +118,35 @@ class FolderService {
 		$name = $this->sanitizeName($filename);
 		$uploader = EmailCanonicalizer::canonical($uploaderEmail);
 
-		$existing = $this->uploadMapper->findOwnUpload($share->getId(), $uploader, $name);
-		if ($existing !== null) {
-			// Only overwrite when the tracked node still lives in this very folder;
-			// getById is scoped to $folder, so an own upload of the same name in a
-			// different sub-folder is left alone and a fresh file is created here.
-			$node = $folder->getById($existing->getFileId())[0] ?? null;
-			if ($node instanceof File) {
+		// The recipient may hold several records for this name: the same name in
+		// other sub-folders, or stale records whose node was trashed, deleted or
+		// moved out of the share. Only a node that is a direct child of the target
+		// folder is overwritten; getById searches the whole subtree, so the parent
+		// is compared explicitly. The first stale record is reused for a new file,
+		// so stale records never pile up.
+		$stale = null;
+		foreach ($this->uploadMapper->findOwnUploads($share->getId(), $uploader, $name) as $record) {
+			$node = $root->getById($record->getFileId())[0] ?? null;
+			if ($node === null) {
+				$stale ??= $record;
+				continue;
+			}
+			if ($node instanceof File && $node->getParent()->getId() === $folder->getId()) {
 				$node->putContent($stream);
-				$existing->setUploadedAt(new \DateTime());
-				$this->uploadMapper->update($existing);
+				$record->setUploadedAt(new \DateTime());
+				$this->uploadMapper->update($record);
 				return $node;
 			}
 		}
 
 		$node = $folder->newFile($this->resolveCollision($folder, $name), $stream);
+
+		if ($stale !== null) {
+			$stale->setFileId($node->getId());
+			$stale->setUploadedAt(new \DateTime());
+			$this->uploadMapper->update($stale);
+			return $node;
+		}
 
 		$upload = new AtriumUpload();
 		$upload->setShareId($share->getId());

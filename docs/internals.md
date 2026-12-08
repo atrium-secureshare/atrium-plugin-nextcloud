@@ -159,7 +159,12 @@ enum, exposed as `mode`; `Db\AtriumShare` capability helpers `canRead`,
   `Version000001Date20260701`, table `atrium_uploads`) track who uploaded which
   node under which share and the original upload name. This is what makes
   Write/Read-Own visibility work and lets a recipient's re-upload of their own
-  file overwrite it (matched on uploader + original name) instead of duplicating.
+  file overwrite it (matched on uploader + original name, directly in the target
+  folder) instead of duplicating. Several records per uploader and name are
+  normal: the same name may sit in different sub-folders, and a record outlives
+  a node that was trashed, deleted or moved out of the share. An upload
+  therefore checks every record's node and reuses a stale record for the new
+  file rather than inserting another one.
   Own-visibility and the displayed name come from this table, never from the
   file name, so a collision-suffixed physical name (`report_1.pdf`, resolved the
   way Nextcloud renames copies) is invisible to the recipient, who always sees
