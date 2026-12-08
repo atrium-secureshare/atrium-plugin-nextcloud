@@ -143,7 +143,9 @@ class SharesController extends Controller implements CoreApiController {
 
 	/**
 	 * upload streams the request body into the shared folder. The file name comes
-	 * from X-Atrium-Filename (percent-encoded so non-ASCII survives an HTTP header).
+	 * from X-Atrium-Filename (percent-encoded so non-ASCII survives an HTTP header),
+	 * the optional modification date from X-Atrium-Mtime (Unix seconds, validated
+	 * by FolderService).
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -162,7 +164,14 @@ class SharesController extends Controller implements CoreApiController {
 		}
 		$uploaderEmail = $this->context->getEmail() ?? '';
 		try {
-			$node = $this->folderService->handleUpload($share, $uploaderEmail, $stream, $filename, (string)$this->request->getParam('path', ''));
+			$node = $this->folderService->handleUpload(
+				$share,
+				$uploaderEmail,
+				$stream,
+				$filename,
+				(string)$this->request->getParam('path', ''),
+				$this->request->getHeader('X-Atrium-Mtime'),
+			);
 			// Failure-swallowing, so it never turns a stored upload into an error.
 			$this->shareService->publishUploadActivity($share, $node, $uploaderEmail);
 		} catch (NotPermittedException) {
