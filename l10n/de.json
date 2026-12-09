@@ -93,7 +93,9 @@
         "You shared {file} with {email} via {brand}": "Sie haben {file} mit {email} über {brand} geteilt",
         "You unshared {file} from {email} via {brand}": "Sie haben die Freigabe von {file} für {email} über {brand} aufgehoben",
         "You will be asked to sign in to confirm your identity.": "Sie werden aufgefordert, sich anzumelden, um Ihre Identität zu bestätigen.",
-        "{email} uploaded {file} via {brand}": "{email} hat {file} über {brand} hochgeladen"
+        "{email} uploaded {file} via {brand}": "{email} hat {file} über {brand} hochgeladen",
+        "Default share duration in days (0 = none)": "Standard-Freigabedauer in Tagen (0 = keine)",
+        "When set, the expiry of a new share is preselected this many days ahead. Owners can still change it. It never exceeds the maximum duration.": "Wenn gesetzt, ist das Ablaufdatum einer neuen Freigabe so viele Tage im Voraus vorausgewählt. Eigentümer können es weiterhin ändern. Es überschreitet nie die maximale Freigabedauer."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

@@ -31,6 +31,8 @@ class AdminConfigService {
 	public const KEY_RESHARING_POLICY = 'resharing_policy';
 	/** Maximum share duration in days; 0 means unlimited. */
 	public const KEY_MAX_SHARE_DURATION_DAYS = 'max_share_duration_days';
+	/** Expiry the share form preselects, in days from today; 0 means no preselection. */
+	public const KEY_DEFAULT_SHARE_DURATION_DAYS = 'default_share_duration_days';
 	/**
 	 * Days an expired/exhausted share stays visible to its owner (file sidebar)
 	 * before the cleanup job hard-deletes it; 0 means no grace. Default 7.
@@ -101,6 +103,7 @@ class AdminConfigService {
 			'allowedModes' => $this->getAllowedModes(),
 			'resharingPolicy' => $this->getResharingPolicy(),
 			'maxShareDurationDays' => $this->getMaxShareDurationDays(),
+			'defaultShareDurationDays' => $this->getDefaultShareDurationDays(),
 			'retentionDays' => $this->getRetentionDays(),
 			'whitelabelName' => $this->getWhitelabelName(),
 		];
@@ -118,6 +121,7 @@ class AdminConfigService {
 			'emailOptOutAllowed' => $this->isEmailOptOutAllowed(),
 			'allowedModes' => $this->getAllowedModes(),
 			'maxShareDurationDays' => $this->getMaxShareDurationDays(),
+			'defaultShareDurationDays' => $this->getDefaultShareDurationDays(),
 			'whitelabelName' => $this->getWhitelabelName(),
 		];
 	}
@@ -250,6 +254,35 @@ class AdminConfigService {
 			throw new \InvalidArgumentException('maximum share duration must not be negative');
 		}
 		$this->appConfig->setValueInt(Application::APP_ID, self::KEY_MAX_SHARE_DURATION_DAYS, $days);
+	}
+
+	/**
+	 * getDefaultShareDurationDays returns the expiry the share form preselects, in
+	 * days from today, or null when the form starts without one. It is only a
+	 * suggestion for the owner, so it is capped at the maximum duration instead of
+	 * being rejected: lowering the maximum never leaves a default the server refuses.
+	 */
+	public function getDefaultShareDurationDays(): ?int {
+		$days = $this->appConfig->getValueInt(Application::APP_ID, self::KEY_DEFAULT_SHARE_DURATION_DAYS, 0);
+		if ($days <= 0) {
+			return null;
+		}
+		$maxDays = $this->getMaxShareDurationDays();
+		return $maxDays !== null ? min($days, $maxDays) : $days;
+	}
+
+	/**
+	 * setDefaultShareDurationDays stores the preselected expiry; null or 0 means
+	 * none. A negative value is rejected.
+	 *
+	 * @throws \InvalidArgumentException on a negative value
+	 */
+	public function setDefaultShareDurationDays(?int $days): void {
+		$days ??= 0;
+		if ($days < 0) {
+			throw new \InvalidArgumentException('default share duration must not be negative');
+		}
+		$this->appConfig->setValueInt(Application::APP_ID, self::KEY_DEFAULT_SHARE_DURATION_DAYS, $days);
 	}
 
 	/**

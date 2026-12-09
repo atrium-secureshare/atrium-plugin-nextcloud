@@ -237,6 +237,10 @@ lives in app config; there are no core changes.
   `getAllowedModes` sanitises to the known 0..3 modes and never returns empty;
   `getResharingPolicy` does the same for the three resharing options (`follow`,
   `strict`, `permissive`, unknown falls back to `follow`).
+  `getDefaultShareDurationDays` is the expiry the share form preselects for a new
+  share, in days from today. It is capped at the maximum duration instead of
+  being rejected, so lowering the maximum never leaves a default the server
+  refuses.
   `getAll()` (admin-only, includes the key) and `getPolicy()` (public subset, no
   key) are the two serialisers every consumer reads through. The resharing option
   is deliberately NOT in `getPolicy()`: the sidebar reads the decision per node

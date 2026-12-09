@@ -30,6 +30,7 @@ export function useAdminSettings() {
 				allowedModes: config.allowedModes,
 				resharingPolicy: config.resharingPolicy,
 				maxShareDurationDays: config.maxShareDurationDays ?? 0,
+				defaultShareDurationDays: config.defaultShareDurationDays ?? 0,
 				retentionDays: config.retentionDays ?? 0,
 				whitelabelName: config.whitelabelName,
 			})

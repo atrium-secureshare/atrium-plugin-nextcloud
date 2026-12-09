@@ -172,6 +172,18 @@ const expiryRequired = computed(() => (props.policy.maxShareDurationDays ?? 0) >
 // is either never or always notified, and there is nothing to toggle.
 const showEmailToggle = computed(() => props.policy.emailEnabled && props.policy.emailOptOutAllowed)
 
+// The expiry a new share starts with: the policy's default duration counted from
+// today, or none. The picker is day-granular, so only the date matters here.
+function defaultExpiry(): Date | null {
+	const days = props.policy.defaultShareDurationDays ?? 0
+	if (days <= 0) {
+		return null
+	}
+	const d = startOfToday()
+	d.setDate(d.getDate() + days)
+	return d
+}
+
 // v9's NcDateTimePicker bounds the selectable range via min/max Date props (the
 // old disabled-date predicate is gone). min is today; max is the policy ceiling
 // (now + maxShareDurationDays), or unset when shares may last indefinitely.
@@ -198,6 +210,14 @@ const isFormValid = computed(() =>
 watch(modeOptions, (options) => {
 	if (options.length > 0 && !options.some((o) => o.value === permissions.value)) {
 		permissions.value = options[0].value
+	}
+}, { immediate: true })
+
+// The policy arrives asynchronously, so a create form that is already showing
+// picks up the default duration once it is known (or changes).
+watch(() => props.policy.defaultShareDurationDays, () => {
+	if (props.editing === null) {
+		expiresAt.value = defaultExpiry()
 	}
 }, { immediate: true })
 
@@ -244,7 +264,7 @@ function reset(): void {
 	email.value = ''
 	emailTouched.value = false
 	permissions.value = modeOptions.value[0]?.value ?? ShareMode.ReadOnly
-	expiresAt.value = null
+	expiresAt.value = defaultExpiry()
 	maxDownloads.value = ''
 	sendEmail.value = true
 }

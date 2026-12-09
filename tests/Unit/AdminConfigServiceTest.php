@@ -155,6 +155,35 @@ final class AdminConfigServiceTest extends TestCase {
 		$this->service()->setMaxShareDurationDays(-1);
 	}
 
+	public function testGetDefaultShareDurationDaysReturnsNullWhenZero(): void {
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueInt')->willReturn(0);
+		self::assertNull($this->service($appConfig)->getDefaultShareDurationDays());
+	}
+
+	public function testGetDefaultShareDurationDaysReturnsConfiguredValue(): void {
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueInt')->willReturnMap([
+			[Application::APP_ID, AdminConfigService::KEY_DEFAULT_SHARE_DURATION_DAYS, 0, false, 50],
+			[Application::APP_ID, AdminConfigService::KEY_MAX_SHARE_DURATION_DAYS, 0, false, 0],
+		]);
+		self::assertSame(50, $this->service($appConfig)->getDefaultShareDurationDays());
+	}
+
+	public function testGetDefaultShareDurationDaysIsCappedAtMaximum(): void {
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueInt')->willReturnMap([
+			[Application::APP_ID, AdminConfigService::KEY_DEFAULT_SHARE_DURATION_DAYS, 0, false, 50],
+			[Application::APP_ID, AdminConfigService::KEY_MAX_SHARE_DURATION_DAYS, 0, false, 30],
+		]);
+		self::assertSame(30, $this->service($appConfig)->getDefaultShareDurationDays());
+	}
+
+	public function testSetDefaultShareDurationDaysRejectsNegative(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->service()->setDefaultShareDurationDays(-1);
+	}
+
 	public function testGetRetentionDaysDefaultsToSeven(): void {
 		$appConfig = $this->createStub(IAppConfig::class);
 		// Return the injected default (3rd arg) so the service default surfaces.
