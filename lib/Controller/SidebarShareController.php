@@ -270,7 +270,11 @@ class SidebarShareController extends OCSController {
 		if ($expiresAt === null) {
 			throw new OCSBadRequestException('an expiry date is required by policy');
 		}
-		$maxExpiry = (new \DateTime())->modify("+{$maxDays} days");
+		// The form picks whole days and submits the end of the picked day in the
+		// owner's timezone, which lies less than one day after the same clock time.
+		// The last allowed day therefore ends before now + maxDays + 1 day, whatever
+		// the owner's timezone, so that is the bound the server can check.
+		$maxExpiry = (new \DateTime())->modify('+' . ($maxDays + 1) . ' days');
 		if ($expiresAt > $maxExpiry) {
 			throw new OCSBadRequestException("share duration exceeds the maximum of {$maxDays} days");
 		}
