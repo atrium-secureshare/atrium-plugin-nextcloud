@@ -84,6 +84,11 @@ export interface SharePolicy {
 	allowedModes: number[]
 	/** Maximum share duration in days, or null when unlimited. */
 	maxShareDurationDays: number | null
+	/**
+	 * Expiry the share form preselects, in days from today, or null when the form
+	 * starts without one. The server already caps it at maxShareDurationDays.
+	 */
+	defaultShareDurationDays: number | null
 	/** Brand name shown in the sidebar heading. */
 	whitelabelName: string
 }

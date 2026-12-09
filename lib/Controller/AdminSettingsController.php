@@ -42,6 +42,7 @@ class AdminSettingsController extends Controller {
 		?array $allowedModes = null,
 		?string $resharingPolicy = null,
 		?int $maxShareDurationDays = null,
+		?int $defaultShareDurationDays = null,
 		?int $retentionDays = null,
 		?string $whitelabelName = null,
 	): DataResponse {
@@ -68,6 +69,9 @@ class AdminSettingsController extends Controller {
 			}
 			if ($maxShareDurationDays !== null) {
 				$this->configService->setMaxShareDurationDays($maxShareDurationDays);
+			}
+			if ($defaultShareDurationDays !== null) {
+				$this->configService->setDefaultShareDurationDays($defaultShareDurationDays);
 			}
 			if ($retentionDays !== null) {
 				$this->configService->setRetentionDays($retentionDays);

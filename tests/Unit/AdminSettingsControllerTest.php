@@ -20,6 +20,7 @@ final class AdminSettingsControllerTest extends TestCase {
 		$config->expects(self::once())->method('setAllowedModes')->with([0, 1]);
 		$config->expects(self::once())->method('setResharingPolicy')->with('strict');
 		$config->expects(self::once())->method('setMaxShareDurationDays')->with(7);
+		$config->expects(self::once())->method('setDefaultShareDurationDays')->with(5);
 		$config->expects(self::once())->method('setRetentionDays')->with(14);
 		$config->expects(self::once())->method('setWhitelabelName')->with('Acme Share');
 		$config->method('getAll')->willReturn(['portalUrl' => 'https://portal.example']);
@@ -31,6 +32,7 @@ final class AdminSettingsControllerTest extends TestCase {
 			allowedModes: [0, 1],
 			resharingPolicy: 'strict',
 			maxShareDurationDays: 7,
+			defaultShareDurationDays: 5,
 			retentionDays: 14,
 			whitelabelName: 'Acme Share',
 		);

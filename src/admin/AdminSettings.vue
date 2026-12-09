@@ -74,6 +74,16 @@
 			<p class="atrium-admin__hint">
 				{{ t('atrium_secureshare', 'When set, every share must carry an expiry within this many days.') }}
 			</p>
+
+			<NcTextField
+				:model-value="String(config.defaultShareDurationDays ?? 0)"
+				type="number"
+				min="0"
+				:label="t('atrium_secureshare', 'Default share duration in days (0 = none)')"
+				@update:model-value="onDefaultDurationInput" />
+			<p class="atrium-admin__hint">
+				{{ t('atrium_secureshare', 'When set, the expiry of a new share is preselected this many days ahead. Owners can still change it. It never exceeds the maximum duration.') }}
+			</p>
 		</NcSettingsSection>
 
 		<NcSettingsSection
@@ -177,6 +187,11 @@ function toggleMode(value: number, checked: boolean): void {
 function onMaxDurationInput(value: string): void {
 	const n = Number.parseInt(value, 10)
 	config.maxShareDurationDays = Number.isFinite(n) && n > 0 ? n : 0
+}
+
+function onDefaultDurationInput(value: string): void {
+	const n = Number.parseInt(value, 10)
+	config.defaultShareDurationDays = Number.isFinite(n) && n > 0 ? n : 0
 }
 
 function onRetentionInput(value: string): void {

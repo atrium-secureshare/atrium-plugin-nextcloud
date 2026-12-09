@@ -20,6 +20,7 @@ const DEFAULT_POLICY: NodeSharePolicy = {
 	emailOptOutAllowed: true,
 	allowedModes: [0, 1, 2, 3],
 	maxShareDurationDays: null,
+	defaultShareDurationDays: null,
 	whitelabelName: 'Atrium',
 	canShare: true,
 }
