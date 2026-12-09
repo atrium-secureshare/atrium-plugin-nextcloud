@@ -258,8 +258,12 @@ lives in app config; there are no core changes.
   `enforceSharePolicy` after the model validation: the chosen mode must be in
   `getAllowedModes()`, and when `getMaxShareDurationDays()` is set the share must
   carry an expiry within that many days (a configured maximum makes expiry
-  mandatory). This is the only creation path, so the server is the authority; the
-  sidebar UI only mirrors the policy. `SidebarShareController::policy`
+  mandatory). The form picks whole days and submits the end of the picked day in
+  the owner's timezone, so the server accepts up to now + maximum + 1 day: the
+  end of the last allowed day lies before that bound in any timezone, and a
+  stricter bound would refuse the last day the picker offers. This is the only
+  creation path, so the server is the authority; the sidebar UI only mirrors the
+  policy. `SidebarShareController::policy`
   (`GET .../api/v1/policy`, `#[NoAdminRequired]`) exposes `getPolicy()` so the
   sidebar can shape the form; with `?fileId=` it answers the same policy narrowed
   to that node (below). The trust key never leaves the admin surface.
@@ -305,7 +309,9 @@ lives in app config; there are no core changes.
   state. The sidebar reads the policy once via `composables/usePolicy.ts` and
   passes it to `ShareForm.vue`, which offers only allowed modes, makes expiry
   mandatory/bounded when capped, and hides the notify toggle unless opting out is
-  permitted.
+  permitted. The expiry picker must stay `clearable`: without it
+  `NcDateTimePicker` renders an empty value as today, so the form displays a date
+  it does not hold.
 
 ## Retention policy (expired/exhausted shares)
 

@@ -54,6 +54,7 @@
 			<NcDateTimePicker
 				v-model="expiresAt"
 				type="date"
+				clearable
 				:min="minExpiry"
 				:max="maxExpiry"
 				:placeholder="expiryRequired ? t('atrium_secureshare', 'Select a date') : t('atrium_secureshare', 'No expiry')" />
@@ -131,6 +132,8 @@ const props = defineProps<{
 const email = ref('')
 const emailTouched = ref(false)
 const permissions = ref<number>(ShareMode.ReadOnly)
+// The picker must be `clearable`: without it NcDateTimePicker renders a null value
+// as today, so the form showed a date it did not hold and refused to submit.
 const expiresAt = ref<Date | null>(null)
 const maxDownloads = ref<string>('')
 const sendEmail = ref(true)

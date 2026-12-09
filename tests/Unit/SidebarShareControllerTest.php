@@ -155,6 +155,26 @@ final class SidebarShareControllerTest extends TestCase {
 	}
 
 	/**
+	 * The form submits the end of the last allowed day, which lies after the same
+	 * clock time maxDays from now; the server must accept it.
+	 */
+	public function testCreateAcceptsEndOfLastAllowedDay(): void {
+		$share = $this->share(fileId: 99, ownerUid: 'alice');
+		$service = $this->createMock(ShareService::class);
+		$service->expects(self::once())->method('createShare')->willReturn($share);
+
+		$controller = $this->controller(
+			$service,
+			$this->resolverReturning($this->file('a.txt')),
+			$this->adminConfig(allowedModes: [0], maxDays: 7),
+		);
+		$lastDay = (new \DateTime())->modify('+7 days')->setTime(23, 59, 59)->format(\DateTimeInterface::RFC3339);
+		$data = $controller->create(99, 'bob@example.com', permissions: 0, expiresAt: $lastDay)->getData();
+
+		self::assertSame('bob@example.com', $data['recipientEmail']);
+	}
+
+	/**
 	 * Being able to see a node is not being allowed to pass it on: a node the user
 	 * only received is governed by the resharing policy, and a denial is a 403
 	 * before any share exists.
