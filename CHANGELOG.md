@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/compare/atrium-secureshare-v1.1.2...atrium-secureshare-v1.2.0) (2026-12-09)
+
+
+### Features
+
+* add a configurable default share duration ([#119](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/119)) ([c506c01](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/c506c013b82dd8cbbb49d6551c71af168e89d6ed)), closes [#117](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/117)
+
+
+### Bug Fixes
+
+* show an empty expiry as empty and accept the last allowed day ([#118](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/118)) ([4e3a301](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/4e3a3013fbe569f3ab64c0c7b19686c18371bb5e)), closes [#116](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/116)
+
 ## [1.1.2](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/compare/atrium-secureshare-v1.1.1...atrium-secureshare-v1.1.2) (2026-12-08)
 
 
