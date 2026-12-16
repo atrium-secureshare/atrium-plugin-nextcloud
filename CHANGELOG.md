@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.2.1](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/compare/atrium-secureshare-v1.2.0...atrium-secureshare-v1.2.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* Bump @babel/core from 8.1.5 to 8.1.7 ([#121](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/121)) ([48a42e6](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/48a42e66b3c60de621aff11c6728ce5ae16b7786))
+* Bump @nextcloud/files from 4.1.1 to 4.2.0 ([#125](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/125)) ([3592402](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/35924024d236b371aa11f45d0af009613115a7b2))
+* Bump firebase/php-jwt from 7.2.2 to 7.3.0 ([#126](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/126)) ([2ab8dca](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/2ab8dca1e2a72fcfaeb52221b3caea3dc8bc2d9e))
+* Bump nextcloud/ocp from 35.0.3 to 35.0.4 ([#124](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/124)) ([b85d4f2](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/b85d4f22d6708d9b7a648aa952fd544fd69b8e79))
+* Bump phpunit/phpunit from 13.5.1 to 13.5.2 ([#122](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/122)) ([5d60a8b](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/5d60a8b50d28b9c0bbadb8e5e893d5507af11a27))
+* Bump sass from 1.108.2 to 1.109.0 ([#128](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/128)) ([3069026](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/30690269e63df60c6fe09e6c0d07f4ece3051f74))
+* Bump webpack-cli from 7.3.1 to 7.3.3 ([#123](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/123)) ([8f7c679](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/8f7c679acbf05b8a5fd8657e0b4b47e890690fec))
+* Bump webpack-dev-server from 6.1.0 to 6.2.1 ([#127](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/127)) ([eff4634](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/eff463433d7dd8dbdb2e5790aeec239f44bc2ae6))
+
 ## [1.2.0](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/compare/atrium-secureshare-v1.1.2...atrium-secureshare-v1.2.0) (2026-12-09)
 
 
