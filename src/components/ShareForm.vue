@@ -38,7 +38,7 @@
 				v-if="isFolder"
 				v-model="permissions"
 				:options="modeOptions"
-				:reduce="(o) => o.value"
+				:reduce="modeValue"
 				label="label"
 				:clearable="false"
 				:input-label="t('atrium_secureshare', 'Permission')" />
@@ -111,7 +111,7 @@ import CheckIcon from 'vue-material-design-icons/Check.vue'
 import PlusIcon from 'vue-material-design-icons/Plus.vue'
 import { translate as t } from '@nextcloud/l10n'
 
-import { fileModes, folderModes, ShareMode } from '../permissions'
+import { fileModes, folderModes, ShareMode, type ShareModeOption } from '../permissions'
 import type { AtriumShare, NodeSharePolicy, ShareForm } from '../types'
 
 const props = defineProps<{
@@ -145,7 +145,7 @@ const datalistId = 'atrium-share-recipients'
 
 const isEditing = computed(() => props.editing !== null)
 
-const knownEmails = computed(() => props.shares.map((s) => s.recipientEmail))
+const knownEmails = computed(() => props.shares.map((s: AtriumShare) => s.recipientEmail))
 
 // The picker is day-granular and submitted dates run to the end of their day, so
 // today is a valid choice: the share then lasts until midnight.
@@ -155,10 +155,13 @@ function startOfToday(): Date {
 	return d
 }
 
-const modeOptions = computed(() => {
+const modeOptions = computed<ShareModeOption[]>(() => {
 	const base = props.isFolder ? folderModes() : fileModes()
 	return base.filter((m) => props.policy.allowedModes.includes(m.value))
 })
+
+// NcSelect binds the option's mode, not the option object.
+const modeValue = (o: ShareModeOption): number => o.value
 
 // Sharing needs both: permission to pass this node on at all, and at least one
 // mode left after the admin policy and the node's own permissions narrowed the
@@ -248,7 +251,7 @@ function findShareByEmail(value: string): AtriumShare | undefined {
 	if (needle === '') {
 		return undefined
 	}
-	return props.shares.find((s) => s.recipientEmail.toLowerCase() === needle)
+	return props.shares.find((s: AtriumShare) => s.recipientEmail.toLowerCase() === needle)
 }
 
 function fillFrom(share: AtriumShare): void {
