@@ -12,7 +12,10 @@ webpackConfig.entry = {
 webpackConfig.output.filename = '[name].js'
 webpackConfig.output.chunkFilename = '[name]-[contenthash].js'
 
-// Allow ts-loader to handle .vue single-file components with lang="ts".
+// Allow ts-loader to handle .vue single-file components with lang="ts". It type
+// checks, so a type error fails the build. Vue compiles <script setup> to
+// setup(__props: any) and drops type annotations in template expressions, so
+// callbacks over props and template handlers need their types in the script.
 const tsRule = webpackConfig.module.rules.find(
 	(r) => r.test && r.test.toString().includes('tsx'),
 )
@@ -24,7 +27,6 @@ if (tsRule) {
 	tsRule.use[idx] = {
 		loader: 'ts-loader',
 		options: {
-			transpileOnly: true,
 			appendTsSuffixTo: [/\.vue$/],
 		},
 	}
