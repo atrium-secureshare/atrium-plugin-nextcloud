@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.2.1](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/compare/atrium-secureshare-v1.2.0...atrium-secureshare-v1.2.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* Bump @babel/core from 8.1.5 to 8.1.7 ([#121](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/121)) ([48a42e6](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/48a42e66b3c60de621aff11c6728ce5ae16b7786))
+* Bump @babel/core from 8.1.7 to 8.1.8 ([#137](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/137)) ([7347e61](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/7347e61f7870ca9ed77fa2730b3d6b430d550dd8))
+* Bump @nextcloud/files from 4.1.1 to 4.2.0 ([#125](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/125)) ([3592402](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/35924024d236b371aa11f45d0af009613115a7b2))
+* Bump @nextcloud/files from 4.2.0 to 4.2.1 ([#139](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/139)) ([6779dce](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/6779dce0b480fb7b87caabd17c032d90e44c6cd2))
+* Bump @nextcloud/l10n from 3.4.1 to 3.5.0 ([#134](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/134)) ([ca589f2](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/ca589f26171439b98bc09f274699a5716926ee6f))
+* Bump firebase/php-jwt from 7.2.2 to 7.3.0 ([#126](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/126)) ([2ab8dca](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/2ab8dca1e2a72fcfaeb52221b3caea3dc8bc2d9e))
+* Bump firebase/php-jwt from 7.3.0 to 7.3.1 ([#130](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/130)) ([4f0d7ab](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/4f0d7ab46ca769d2da2588252d9da096adb3b228))
+* Bump nextcloud/ocp from 35.0.3 to 35.0.4 ([#124](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/124)) ([b85d4f2](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/b85d4f22d6708d9b7a648aa952fd544fd69b8e79))
+* Bump phpunit/phpunit from 13.5.1 to 13.5.2 ([#122](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/122)) ([5d60a8b](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/5d60a8b50d28b9c0bbadb8e5e893d5507af11a27))
+* Bump phpunit/phpunit from 13.5.2 to 13.5.4 ([#132](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/132)) ([ce61865](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/ce618651ac3a32e745b54f950fd17e1f288f8684))
+* Bump sass from 1.108.2 to 1.109.0 ([#128](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/128)) ([3069026](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/30690269e63df60c6fe09e6c0d07f4ece3051f74))
+* Bump sass from 1.109.0 to 2.1.0 ([#136](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/136)) ([1314a9c](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/1314a9c141d7fe76280bbe7d06886e988601a872))
+* Bump sass-loader from 17.1.1 to 17.2.0 ([#140](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/140)) ([0470933](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/04709331b49136793df8cb95529b32d1bf6fa58d))
+* bump ts-loader to 10.0.0 and typescript to 7.1.2 ([#138](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/138)) ([453d8ff](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/453d8ff2a76582828b82741c56a06207ee5f7783))
+* Bump vue from 3.5.47 to 3.5.48 ([#131](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/131)) ([1c8d9f5](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/1c8d9f5cc6e8844c2b056d2d3d093ce7e7584020))
+* Bump webpack from 5.113.0 to 5.114.0 ([#133](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/133)) ([4634686](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/46346865cabc2e92c266371644060d5c2d539e76))
+* Bump webpack-cli from 7.3.1 to 7.3.3 ([#123](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/123)) ([8f7c679](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/8f7c679acbf05b8a5fd8657e0b4b47e890690fec))
+* Bump webpack-dev-server from 6.1.0 to 6.2.1 ([#127](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/127)) ([eff4634](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/eff463433d7dd8dbdb2e5790aeec239f44bc2ae6))
+* Bump webpack-dev-server from 6.2.1 to 6.4.1 ([#141](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/141)) ([de72bae](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/de72bae342ccc923b474ca4cce1c07a18cb0365c))
+* type check the frontend build ([#142](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/issues/142)) ([1a771b5](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/commit/1a771b5a1fb85e996614d4ab55ace280315876cf))
+
 ## [1.2.0](https://github.com/atrium-secureshare/atrium-plugin-nextcloud/compare/atrium-secureshare-v1.1.2...atrium-secureshare-v1.2.0) (2026-12-09)
 
 
